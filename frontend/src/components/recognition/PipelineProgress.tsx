@@ -9,6 +9,8 @@ interface PipelineProgressProps {
   latencyMs?: number;
   sympyValid?: boolean;
   syntaxValid?: boolean;
+  modelVersion?: string;
+  usedUscv?: boolean;
 }
 
 export const PipelineProgress: React.FC<PipelineProgressProps> = ({
@@ -17,12 +19,17 @@ export const PipelineProgress: React.FC<PipelineProgressProps> = ({
   latencyMs,
   sympyValid,
   syntaxValid,
+  modelVersion,
+  usedUscv,
 }) => {
+  const isV6 = modelVersion?.includes('V6') || modelVersion?.includes('DSU');
+  const decodeLabel = isV6 ? (usedUscv ? 'USCV Beam-5' : 'DSU Greedy') : 'Bi-Beam-5';
+
   const steps = [
     { id: 'preparing', label: 'Ingestion', icon: Scan },
     { id: 'preprocessing', label: 'Preprocess', icon: Layers },
     { id: 'features', label: 'MathDenseNet (s8)', icon: Cpu },
-    { id: 'decoding', label: 'Bi-Beam-5', icon: Binary },
+    { id: 'decoding', label: decodeLabel, icon: Binary },
     { id: 'verifying', label: 'SymPy', icon: Sparkles },
   ];
 

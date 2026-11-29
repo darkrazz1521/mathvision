@@ -12,6 +12,10 @@ export interface HealthResponse {
   params?: string;
   size_mb?: number;
   metrics?: {
+    crohme_exprate?: string;
+    hme100k_exprate?: string;
+    mathwriting_exprate?: string;
+    dsu_auroc?: string;
     strict_exprate?: string;
     brace_norm_exprate?: string;
     le1_error?: string;
@@ -28,6 +32,8 @@ export interface TokenAlternative {
 export interface TokenMetadata {
   token: string;
   confidence: number;
+  u_sym?: number; // Dual Dirichlet Symbol Uncertainty (DSU)
+  u_rel?: number; // Dual Dirichlet Relation Uncertainty (DSU)
   x: number; // normalized peak X coordinate [0.0, 1.0]
   y: number; // normalized peak Y coordinate [0.0, 1.0]
   alternatives: TokenAlternative[];
@@ -43,6 +49,10 @@ export interface PredictResponse {
   tokens: TokenMetadata[];
   avg_confidence: number;
   content_confidence?: number;
+  u_sym?: number;
+  u_rel?: number;
+  route_risk?: number;
+  used_uscv?: boolean;
   is_ood?: boolean;
   warning?: string | null;
   syntax_valid: boolean;

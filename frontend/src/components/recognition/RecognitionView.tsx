@@ -108,7 +108,13 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
               Recognition Output
             </h3>
             <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#182133] text-[#38BDF8] border border-[#2B3852]">
-              {prediction?.model_version ? (prediction.model_version.includes('V5') ? 'v5.0-BiBeam' : prediction.model_version) : 'v5.0-Final'}
+              {prediction?.model_version
+                ? prediction.model_version.includes('V6') || prediction.model_version.includes('DSU')
+                  ? 'v6.0-DSU'
+                  : prediction.model_version.includes('V5')
+                  ? 'v5.0-BiBeam'
+                  : prediction.model_version
+                : 'v6.0-DSU'}
             </span>
           </div>
         </div>
@@ -129,6 +135,15 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
             transition={{ duration: 0.25 }}
             className="flex items-center gap-1.5"
           >
+            {/* DSU Inference Route Badge */}
+            {prediction.used_uscv !== undefined && (
+              <Tooltip content={prediction.used_uscv ? "Selective Verification: Beam-5 + g_phi reranking triggered by Dirichlet uncertainty" : "Fast-path: Dual Dirichlet Evidential greedy decoding (<350ms)"}>
+                <Badge variant={prediction.used_uscv ? "warning" : "cyan"} size="sm">
+                  {prediction.used_uscv ? "USCV Verified" : "DSU Fast"}
+                </Badge>
+              </Tooltip>
+            )}
+
             {/* Sequence Mean Confidence Badge */}
             <Tooltip content="Mean token emission confidence across the decoded sequence">
               <Badge
@@ -172,6 +187,8 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
             latencyMs={prediction?.latency_ms}
             sympyValid={prediction?.sympy?.valid}
             syntaxValid={prediction?.syntax_valid}
+            modelVersion={prediction?.model_version}
+            usedUscv={prediction?.used_uscv}
           />
         </div>
       )}

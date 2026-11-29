@@ -52,6 +52,28 @@ if not os.path.exists(DEC_PATH):
 MODEL_VERSION = "v4_final"
 MODEL_CHECKPOINT = "mathvision_v4_final.pth"
 
+# 1.0 V6-DSU PyTorch Inference Engine (MathVision V6-DSU Dual Dirichlet Evidential + USCV)
+v6_dsu_engine = None
+V6_CKPT_PATH = os.path.join(BASE_DIR, "models", "v6_dsu_calibrated.pth")
+V6_VOCAB_PATH = os.path.join(BASE_DIR, "models", "vocab_v6.json")
+
+try:
+    from .v6_dsu_engine import MathVisionV6DSUEngine
+except ImportError:
+    try:
+        from v6_dsu_engine import MathVisionV6DSUEngine
+    except ImportError:
+        MathVisionV6DSUEngine = None
+
+if MathVisionV6DSUEngine is not None and os.path.exists(V6_CKPT_PATH) and os.path.exists(V6_VOCAB_PATH):
+    try:
+        v6_dsu_engine = MathVisionV6DSUEngine(V6_CKPT_PATH, V6_VOCAB_PATH, device="cpu")
+        MODEL_VERSION = "MathVision-V6-DSU"
+        MODEL_CHECKPOINT = os.path.basename(V6_CKPT_PATH)
+        print(f"Loaded MathVision-V6-DSU Engine from {V6_CKPT_PATH}")
+    except Exception as e:
+        print(f"Warning: Failed to load V6-DSU engine ({e}), falling back to V5/V4")
+
 # 1.1 V5 PyTorch Inference Engine (MathVision V5 BiBeam Deployment)
 v5_engine = None
 V5_CKPT_PATH = os.path.join(BASE_DIR, "models", "mathvision_v5_deploy.pt")
@@ -71,8 +93,9 @@ except ImportError:
 if MathVisionV5Engine is not None and os.path.exists(V5_CKPT_PATH):
     try:
         v5_engine = MathVisionV5Engine(V5_CKPT_PATH, device="cpu")
-        MODEL_VERSION = "MathVision-V5-BiBeam"
-        MODEL_CHECKPOINT = os.path.basename(V5_CKPT_PATH)
+        if v6_dsu_engine is None:
+            MODEL_VERSION = "MathVision-V5-BiBeam"
+            MODEL_CHECKPOINT = os.path.basename(V5_CKPT_PATH)
         print(f"Loaded MathVision V5 Inference Engine from {V5_CKPT_PATH}")
     except Exception as e:
         print(f"Warning: Failed to load V5 engine ({e}), falling back to V4 ONNX")
@@ -307,31 +330,32 @@ def root():
     return {
         "status": "ok",
         "service": "MathVision HMER API",
-        "version": "5.0",
+        "version": "6.0",
         "model_version": MODEL_VERSION,
         "checkpoint": MODEL_CHECKPOINT,
-        "params": "6.57M",
-        "size_mb": 13.3,
+        "params": "6.60M",
+        "size_mb": 26.4,
         "timestamp": time.time(),
     }
 
 @app.api_route("/health", methods=["GET", "HEAD"])
 def health():
+    vocab_sz = v6_dsu_engine.vocab_size if v6_dsu_engine is not None else len(VOCAB)
     return {
         "status": "ok",
         "service": "MathVision HMER API",
-        "version": "5.0",
+        "version": "6.0",
         "model_version": MODEL_VERSION,
         "checkpoint": MODEL_CHECKPOINT,
-        "vocab_size": len(VOCAB),
-        "models_loaded": v5_engine is not None or (enc_sess is not None and dec_sess is not None),
-        "params": "6.57M",
-        "size_mb": 13.3,
+        "vocab_size": vocab_sz,
+        "models_loaded": v6_dsu_engine is not None or v5_engine is not None or (enc_sess is not None and dec_sess is not None),
+        "params": "6.60M",
+        "size_mb": 26.4,
         "metrics": {
-            "strict_exprate": "41.30%",
-            "brace_norm_exprate": "45.12%",
-            "le1_error": "53.17%",
-            "tta_exprate": "42.48%",
+            "crohme_exprate": "57.81%",
+            "hme100k_exprate": "67.40%",
+            "mathwriting_exprate": "65.30%",
+            "dsu_auroc": "0.8502",
         },
         "timestamp": time.time(),
     }
@@ -358,7 +382,50 @@ async def predict(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    # Priority 1: High-Performance V5 Engine (MathVision V5 BiBeam)
+    # Priority 1: MathVision-V6-DSU (Dual Dirichlet Evidential + USCV Selective Beam-5 + g_phi)
+    if v6_dsu_engine is not None:
+        try:
+            dsu_res = v6_dsu_engine.predict(canvas, is_photo=False, beam_size=min(max(beam_width, 1), 5))
+            latex_str = dsu_res["latex"]
+            token_meta = dsu_res["tokens"]
+            tokens = [m["token"] for m in token_meta]
+            syntax_ok = check_latex_syntax(tokens)
+            sympy_info = verify_with_sympy(latex_str) if syntax_ok else {"valid": False, "simplified": None}
+            seq_conf = dsu_res["confidence"]
+
+            STRUCTURAL_TOKENS = {"{", "}", "(", ")", "\\left", "\\right"}
+            content_metas = [m for m in token_meta if m["token"] not in STRUCTURAL_TOKENS]
+            content_confidence = (
+                round(float(np.mean([m["confidence"] for m in content_metas])), 4)
+                if content_metas else seq_conf
+            )
+            is_ood = bool(seq_conf < 0.30 or dsu_res["u_sym"] > 0.55 or ink_density > 0.55)
+            warning = (
+                "High structural/symbol uncertainty — please verify highlighted tokens."
+                if is_ood else None
+            )
+
+            return {
+                "latex": latex_str,
+                "tokens": token_meta,
+                "avg_confidence": seq_conf,
+                "content_confidence": content_confidence,
+                "u_sym": dsu_res["u_sym"],
+                "u_rel": dsu_res["u_rel"],
+                "route_risk": dsu_res["route_risk"],
+                "used_uscv": dsu_res["used_uscv"],
+                "is_ood": is_ood,
+                "warning": warning,
+                "syntax_valid": syntax_ok,
+                "sympy": sympy_info,
+                "preprocessed_image": b64_img,
+                "model_version": dsu_res["model_version"],
+                "latency_ms": round((time.time() - t0) * 1000, 1),
+            }
+        except Exception as err:
+            print(f"Warning: V6-DSU inference failed ({err}), falling back to V5/V4")
+
+    # Priority 2: High-Performance V5 Engine (MathVision V5 BiBeam)
     if v5_engine is not None:
         try:
             # Pass clean preprocessed canvas (blue lines suppressed & tight ink crop)
