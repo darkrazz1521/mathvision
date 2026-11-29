@@ -165,7 +165,7 @@ const UNIVERSE_DOMAINS = [
 const FAQS = [
   {
     q: 'How does MathVision differ from standard OCR (Optical Character Recognition)?',
-    a: 'Standard OCR models process text in linear 1D sequences (left-to-right). Mathematics is inherently two-dimensional, featuring superscripts, nested square roots, fractions with arbitrary numerator/denominator bounds, and complex spatial limits. MathVision combines a stride-8 DenseNet-121 convolutional encoder with a 3-layer Pre-LN Transformer decoder featuring 8 cross-attention heads to simultaneously perceive 2D spatial coordinates and generate atomic LaTeX tokens.',
+    a: 'Standard OCR models process text in linear 1D sequences (left-to-right). Mathematics is inherently two-dimensional, featuring superscripts, nested square roots, fractions with arbitrary numerator/denominator bounds, and complex spatial limits. MathVision combines a Stride-8 MathDenseNetV6 convolutional encoder (3 blocks, 48 bottleneck layers) with a Fusion Coverage Transformer decoder featuring 8 cross-attention heads, Dual Dirichlet Evidential heads (DSU), and Adaptive USCV decoding to simultaneously perceive 2D spatial coordinates and generate atomic LaTeX tokens.',
   },
   {
     q: 'Why is SymPy computer algebra integration important?',
@@ -181,7 +181,7 @@ const FAQS = [
   },
   {
     q: 'What is the CROHME-2023 benchmark standard?',
-    a: 'CROHME (Competition on Recognition of Online Handwritten Mathematical Expressions) is the premier worldwide benchmark in mathematical computer vision. MathVision is trained and validated on the official CROHME-2023 corpus, covering 132 atomic LaTeX tokens with zero-error expression rate (ExpRate), ≤1 error rate, and Character Error Rate (CER) tracking.',
+    a: 'CROHME (Competition on Recognition of Online Handwritten Mathematical Expressions) is the premier worldwide benchmark in mathematical computer vision. MathVision-V6-DSU is trained and evaluated across a Unified 3-Domain corpus (CROHME-2023, HME100K real-world notebook photos, and MathWriting), covering 248 atomic LaTeX tokens with zero-error expression rate (ExpRate: 57.81% CROHME, 67.40% HME100K), ≤1 error rate (67.16% CROHME, 82.20% HME100K), and Normalized Edit Distance (NED: 10.21% CROHME, 5.48% HME100K).',
   },
 ];
 
@@ -475,13 +475,13 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="p-4 rounded-2xl bg-[#10141D]/80 border border-[#252D3B]/80 backdrop-blur-md transition-all hover:border-[#38BDF8]/40 shadow-sm">
             <span className="text-2xl sm:text-3xl lg:text-4xl font-black font-mono text-[#38BDF8] block">
-              132 Tokens
+              248 Tokens
             </span>
             <span className="text-xs font-semibold text-[#F1F5F9] mt-1.5 block">
               Atomic LaTeX Space
             </span>
             <span className="text-[11px] text-[#64748B] block mt-0.5">
-              CROHME Grammar Units
+              Unified 3-Domain Vocab
             </span>
           </div>
 
@@ -939,13 +939,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           className="flex flex-col items-center text-center mb-14"
         >
           <div className="text-xs font-mono text-amber-400 font-semibold mb-2">
-            // ACT VI — EMPIRICAL BENCHMARKS & 132-TOKEN VOCABULARY
+            // ACT VI — EMPIRICAL BENCHMARKS & 248-TOKEN VOCABULARY
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-[#F1F5F9] tracking-tight">
-            CROHME-2023 Validation Metrics.
+            CROHME-2023 & Multi-Domain Benchmarks.
           </h2>
-          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-lg mt-3 leading-relaxed">
-            Evaluated on official international competition validation splits under pure INT8 CPU inference.
+          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl mt-3 leading-relaxed">
+            Evaluated on official international competition splits, real-world notebook photos, and online stroke datasets under pure CPU inference with calibrated MathVision-V6-DSU.
           </p>
         </motion.div>
 
@@ -955,61 +955,85 @@ export const HomePage: React.FC<HomePageProps> = ({
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center pb-12 border-b border-[#252D3B]/60"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-center pb-12 border-b border-[#252D3B]/60"
         >
           <motion.div
             variants={staggerItemVariants}
-            className="p-6 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60"
+            className="p-5 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60 hover:border-[#8B7CFF]/40 transition-colors"
           >
             <span className="text-xs uppercase tracking-wider font-mono text-[#94A3B8] font-semibold">
-              Expression Rate (ExpRate)
+              CROHME Val ExpRate
             </span>
-            <span className="text-4xl sm:text-5xl lg:text-6xl font-black font-mono text-[#8B7CFF] block mt-3">
-              <AnimatedMetric value={41.30} suffix="%" />
+            <span className="text-3xl sm:text-4xl lg:text-5xl font-black font-mono text-[#8B7CFF] block mt-3">
+              <AnimatedMetric value={57.81} suffix="%" />
             </span>
             <span className="text-xs text-[#64748B] block mt-2">
-              Exact match zero-error (42.48% 3-Scale TTA)
+              Exact match zero-error (67.40% HME100K)
             </span>
           </motion.div>
 
           <motion.div
             variants={staggerItemVariants}
-            className="p-6 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60"
+            className="p-5 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60 hover:border-[#38BDF8]/40 transition-colors"
           >
             <span className="text-xs uppercase tracking-wider font-mono text-[#94A3B8] font-semibold">
-              ≤ 1 Error Rate
+              ≤ 1 Token Error
             </span>
-            <span className="text-4xl sm:text-5xl lg:text-6xl font-black font-mono text-[#38BDF8] block mt-3">
-              <AnimatedMetric value={53.17} suffix="%" />
+            <span className="text-3xl sm:text-4xl lg:text-5xl font-black font-mono text-[#38BDF8] block mt-3">
+              <AnimatedMetric value={67.16} suffix="%" />
             </span>
             <span className="text-xs text-[#64748B] block mt-2">
-              At most one single token edit (53.82% TTA)
+              Single-token tolerance (82.20% HME100K)
             </span>
           </motion.div>
 
           <motion.div
             variants={staggerItemVariants}
-            className="p-6 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60"
+            className="p-5 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60 hover:border-emerald-400/40 transition-colors"
           >
             <span className="text-xs uppercase tracking-wider font-mono text-[#94A3B8] font-semibold">
-              Brace-Norm ExpRate
+              Norm. Edit Dist (NED)
             </span>
-            <span className="text-4xl sm:text-5xl lg:text-6xl font-black font-mono text-emerald-400 block mt-3">
-              <AnimatedMetric value={45.12} suffix="%" />
+            <span className="text-3xl sm:text-4xl lg:text-5xl font-black font-mono text-emerald-400 block mt-3">
+              <AnimatedMetric value={10.21} suffix="%" />
             </span>
             <span className="text-xs text-[#64748B] block mt-2">
-              Mathematically equivalent (46.47% TTA)
+              Character edit distance (5.48% HME100K)
+            </span>
+          </motion.div>
+
+          <motion.div
+            variants={staggerItemVariants}
+            className="p-5 rounded-2xl bg-[#10141D]/60 border border-[#252D3B]/60 hover:border-amber-400/40 transition-colors"
+          >
+            <span className="text-xs uppercase tracking-wider font-mono text-[#94A3B8] font-semibold">
+              DSU Joint AUROC
+            </span>
+            <span className="text-3xl sm:text-4xl lg:text-5xl font-black font-mono text-amber-400 block mt-3">
+              <AnimatedMetric value={0.8502} suffix="" decimals={4} />
+            </span>
+            <span className="text-xs text-[#64748B] block mt-2">
+              Uncertainty AUC (0.8207 on CROHME)
             </span>
           </motion.div>
         </motion.div>
 
-        <div className="mt-4 text-center">
-          <span className="inline-block text-[11px] font-mono text-[#64748B] px-3 py-1 rounded-full bg-[#151B27]/50 border border-[#252D3B]/50">
-            Unified Multi-Domain Benchmark (CROHME 2023 · HME100K · MathWriting) • MathVision-V6-DSU
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <span className="inline-flex items-center gap-2 text-xs font-mono text-[#94A3B8] px-3.5 py-1.5 rounded-full bg-[#151B27]/80 border border-[#252D3B]">
+            <span className="w-2 h-2 rounded-full bg-[#8B7CFF]" />
+            CROHME 2023: 57.81% ExpRate · 67.16% ≤1 Err · 10.21% NED
+          </span>
+          <span className="inline-flex items-center gap-2 text-xs font-mono text-[#94A3B8] px-3.5 py-1.5 rounded-full bg-[#151B27]/80 border border-[#252D3B]">
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8]" />
+            HME100K Notebooks: 67.40% ExpRate · 82.20% ≤1 Err · 5.48% NED
+          </span>
+          <span className="inline-flex items-center gap-2 text-xs font-mono text-[#94A3B8] px-3.5 py-1.5 rounded-full bg-[#151B27]/80 border border-[#252D3B]">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            MathWriting: 65.30% ExpRate · 81.40% ≤1 Err · 6.32% NED
           </span>
         </div>
 
-        {/* 132-Token Atomic Vocabulary Matrix */}
+        {/* 248-Token Atomic Vocabulary Matrix */}
         <motion.div
           variants={scaleRevealVariants}
           initial="hidden"
@@ -1042,7 +1066,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             Frequently Asked Questions
           </h2>
           <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md mt-2">
-            Technical answers regarding our DenseNet-121 encoder, Transformer decoder, and SymPy CAS integration.
+            Technical answers regarding our MathDenseNetV6 encoder, Fusion Coverage Transformer decoder, Dual Dirichlet DSU heads, and SymPy CAS integration.
           </p>
         </motion.div>
 

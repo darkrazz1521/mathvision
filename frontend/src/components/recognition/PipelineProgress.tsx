@@ -22,8 +22,8 @@ export const PipelineProgress: React.FC<PipelineProgressProps> = ({
   modelVersion,
   usedUscv,
 }) => {
-  const isV6 = modelVersion?.includes('V6') || modelVersion?.includes('DSU');
-  const decodeLabel = isV6 ? (usedUscv ? 'USCV Beam-5' : 'DSU Greedy') : 'Bi-Beam-5';
+  const isV6 = !modelVersion || modelVersion.includes('V6') || modelVersion.includes('DSU');
+  const decodeLabel = isV6 ? (usedUscv ? 'USCV Beam-3' : 'DSU Greedy') : 'Adaptive USCV';
 
   const steps = [
     { id: 'preparing', label: 'Ingestion', icon: Scan },

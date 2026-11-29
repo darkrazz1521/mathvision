@@ -41,8 +41,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     id: 'densenet',
     number: 2,
-    title: 'DenseNet-121 Feature Maps',
-    shortDesc: 'Stride-8 CNN extracts 256-dim multi-scale visual features and spatial grids.',
+    title: 'MathDenseNetV6 Feature Maps',
+    shortDesc: 'Stride-8 CNN (3 blocks, 48 bottleneck layers) extracts 256-dim visual features and 16-row vertical grids.',
     icon: Cpu,
     tag: 'Feature Extraction',
     color: '#38BDF8',
@@ -50,8 +50,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     id: 'attention',
     number: 3,
-    title: 'Cross-Attention Grounding',
-    shortDesc: 'Transformer decoder heads compute 2D spatial attention coordinates per symbol.',
+    title: 'DSU & 2D Spatial Grounding',
+    shortDesc: 'Differentiable centroids and Dual Dirichlet uncertainty (u_sym, u_rel) across 7 AST relations.',
     icon: Crosshair,
     tag: 'Spatial Alignment',
     color: '#34D399',
@@ -59,8 +59,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     id: 'beam',
     number: 4,
-    title: 'Beam Search Token Decoding',
-    shortDesc: 'Greedy & beam width-3 exploration over 132 atomic LaTeX vocabulary tokens.',
+    title: 'Adaptive USCV Token Decoding',
+    shortDesc: 'Fast Greedy (<200ms) + selective Beam-3 & g_φ reranking over 248 atomic LaTeX tokens.',
     icon: Binary,
     tag: 'Sequence Prediction',
     color: '#F59E0B',
@@ -386,7 +386,7 @@ export const HeroTransformationJourney: React.FC<HeroTransformationJourneyProps>
             >
               <div className="flex items-center gap-2 mb-4">
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30">
-                  DenseNet-121 Stride-8 Spatial Tensor
+                  MathDenseNetV6 Stride-8 Spatial Tensor
                 </span>
                 <span className="text-xs text-[#64748B]">256 Feature Channels</span>
               </div>
@@ -499,9 +499,9 @@ export const HeroTransformationJourney: React.FC<HeroTransformationJourneyProps>
             >
               <div className="flex items-center gap-2 mb-4">
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-400/15 text-amber-400 border border-amber-400/30">
-                  Beam Search Decoding (Width = 3)
+                  Adaptive USCV Token Decoding (Greedy / Beam-3)
                 </span>
-                <span className="text-xs text-[#64748B]">132 Atomic Token Space</span>
+                <span className="text-xs text-[#64748B]">248 Atomic Token Space (Unified 3-Domain)</span>
               </div>
 
               {/* Beam Candidates List */}

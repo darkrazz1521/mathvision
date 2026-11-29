@@ -548,14 +548,14 @@ export const Workspace: React.FC<WorkspaceProps> = ({
           isOpen={isExplainModalOpen}
           onClose={() => setIsExplainModalOpen(false)}
           title="Neural Cross-Attention & Spatial Grounding Deep Dive"
-          subtitle="Inspect peak attention coordinates on DenseNet feature maps, explore alternative hypotheses, and verify SymPy algebra"
+          subtitle="Inspect peak attention coordinates on MathDenseNetV6 feature maps, explore alternative hypotheses, and verify SymPy algebra"
           maxWidth="4xl"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-2 max-h-[75vh] overflow-y-auto">
             {/* Left: High-Resolution Feature Map & Spotlight (6 cols) */}
             <div className="lg:col-span-6 flex flex-col gap-4">
               <span className="text-xs font-semibold text-[#8B7CFF] uppercase tracking-wider block font-mono">
-                DenseNet-121 Feature Memory & Attention Grid
+                MathDenseNetV6 Feature Memory & Attention Grid
               </span>
 
               {prediction.preprocessed_image && (

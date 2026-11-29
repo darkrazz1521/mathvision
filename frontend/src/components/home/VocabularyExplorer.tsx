@@ -13,7 +13,7 @@ interface TokenItem {
 }
 
 const CATEGORIES = [
-  { key: 'all', label: 'All 132 Tokens' },
+  { key: 'all', label: 'All 248 Tokens' },
   { key: 'greek', label: 'Greek Symbols' },
   { key: 'operators', label: 'Operators & Relations' },
   { key: 'calculus', label: 'Calculus & Functions' },
@@ -157,11 +157,11 @@ export const VocabularyExplorer: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#8B7CFF]" />
             <h3 className="text-xl sm:text-2xl font-bold text-[#F1F5F9]">
-              132-Token Atomic LaTeX Vocabulary
+              248-Token Atomic LaTeX Vocabulary
             </h3>
           </div>
           <p className="text-xs text-[#94A3B8] mt-1">
-            Official CROHME-2023 certified mathematical symbol dictionary recognized by the Transformer decoder
+            Unified multi-domain mathematical symbol dictionary (CROHME 2023 · HME100K · MathWriting) recognized by MathVision-V6-DSU
           </p>
         </div>
 

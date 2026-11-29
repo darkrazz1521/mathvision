@@ -219,7 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
         </Tooltip>
 
         {/* Documentation button */}
-        <Tooltip content="Documentation & 132-Token Vocab">
+        <Tooltip content="Documentation & 248-Token Vocab">
           <Button
             size="sm"
             variant="ghost"

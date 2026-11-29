@@ -296,7 +296,7 @@ export const MobileCameraCapture: React.FC<MobileCameraCaptureProps> = ({ sessio
 
       {/* Footer */}
       <footer className="pt-2 text-center text-[10px] text-[#64748B]">
-        MathVision v2.0 • DenseNet-121 HMER Platform
+        MathVision v6.0-DSU • MathDenseNetV6 HMER Platform
       </footer>
     </div>
   );

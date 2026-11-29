@@ -112,8 +112,6 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
               {prediction?.model_version
                 ? prediction.model_version.includes('V6') || prediction.model_version.includes('DSU')
                   ? 'v6.0-DSU'
-                  : prediction.model_version.includes('V5')
-                  ? 'v5.0-BiBeam'
                   : prediction.model_version
                 : 'v6.0-DSU'}
             </span>
@@ -247,7 +245,7 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
                 </h4>
 
                 <p className="text-xs text-[#94A3B8] mt-1 font-mono">
-                  {currentStepMessage || 'Processing expression with DenseNet-121 & Coverage Attention...'}
+                  {currentStepMessage || 'Processing expression with MathDenseNetV6 & Coverage Attention...'}
                 </p>
 
                 {/* Input Image Scanning Thumbnail */}
@@ -269,8 +267,8 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between w-full mt-2 text-[10px] text-[#64748B] font-mono">
-                  <span>DenseNet-121 Backbone</span>
-                  <span>Coverage Attention V4</span>
+                  <span>MathDenseNetV6 Backbone</span>
+                  <span>Coverage Trans + DSU</span>
                   <span>SymPy CAS</span>
                 </div>
               </div>
@@ -364,8 +362,8 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
                 <div className="p-2.5 rounded-xl bg-[#080B11] border border-[#212836] flex items-start gap-2.5">
                   <Cpu className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
                   <div className="text-[11px]">
-                    <span className="font-semibold text-[#CBD5E1] block">DenseNet-121 + Beam Search</span>
-                    <span className="text-[#64748B]">Real-time INT8 CPU inference in ~120ms</span>
+                    <span className="font-semibold text-[#CBD5E1] block">MathDenseNetV6 + Adaptive USCV</span>
+                    <span className="text-[#64748B]">Real-time Dual Dirichlet Evidential inference</span>
                   </div>
                 </div>
 

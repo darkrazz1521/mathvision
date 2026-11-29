@@ -44,43 +44,43 @@ const PIPELINE_STAGES: PipelineStage[] = [
     technicalSub: '120Hz Bezier Trajectory / Photo',
     icon: PenTool,
     color: '#8B7CFF',
-    description: 'Captures pointer curves with pressure dynamics or ingests notebook photographs with 31×31 Gaussian shadow division.',
+    description: 'Captures pointer curves with pressure dynamics or ingests notebook photographs with 51×51 Gaussian shadow division and blue-line suppression.',
   },
   {
     id: 'densenet',
     num: '02',
-    name: 'DenseNet-121 Encoder',
+    name: 'MathDenseNetV6 Encoder',
     technicalSub: 'Stride-8 Feature Field (256-d)',
     icon: Cpu,
     color: '#38BDF8',
-    description: 'Downsamples the image by stride 8 into a 256-channel spatial tensor, reusing features across 4 dense blocks.',
+    description: 'Extracts fine-grained spatial feature maps across 3 dense blocks (48 bottleneck layers, growth_rate=24) preserving 16-row vertical resolution for small indices and fraction bars.',
   },
   {
     id: 'transformer',
     num: '03',
-    name: 'Pre-LN Transformer',
-    technicalSub: '3 Layers • 8 Attention Heads',
+    name: 'Fusion Coverage Transformer',
+    technicalSub: '3 Layers • 8 Heads • 5×5 Conv',
     icon: BrainCircuit,
     color: '#34D399',
-    description: 'Computes scaled dot-product cross-attention between token query states and spatial visual memory representations.',
+    description: 'Computes bidirectional cross-attention with 2D sinusoidal embeddings and 5×5 depthwise spatial coverage to prevent symbol repetitions or omissions.',
   },
   {
     id: 'grounding',
     num: '04',
-    name: 'Cross-Attention Grounding',
-    technicalSub: '2D Spatial Reticles (x, y)',
+    name: 'DSU & 2D Geometric Grounding',
+    technicalSub: 'Dual Dirichlet (u_sym, u_rel) + g_φ',
     icon: Crosshair,
     color: '#F59E0B',
-    description: 'Pinpoints the exact physical 2D coordinates on the input canvas responsible for generating each atomic LaTeX symbol.',
+    description: 'Extracts differentiable 2D centroids (x, y) and computes calibrated Dirichlet symbol vacuity u_sym and structural relation vacuity u_rel across 7 AST spatial relations.',
   },
   {
     id: 'beam',
     num: '05',
-    name: 'Beam Search Decoding',
-    technicalSub: '132-Token Space (Width = 3)',
+    name: 'Adaptive USCV Decoding',
+    technicalSub: 'Fast Greedy + Selective Beam-3',
     icon: Binary,
     color: '#EC4899',
-    description: 'Explores multiple hypothesis paths over the 132-token vocabulary to prevent premature greedy decoding errors.',
+    description: 'Executes sub-200ms greedy decoding on confident expressions (route_risk < 0.35) and automatically escalates ambiguous inputs to AST-aware Beam-3 reranked by geometric probe g_φ.',
   },
   {
     id: 'sympy',
@@ -89,7 +89,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
     technicalSub: 'CAS Tree + KaTeX Rendering',
     icon: ShieldCheck,
     color: '#10B981',
-    description: 'Validates structural brace balance, renders KaTeX typesetting, and evaluates algebraic expression trees.',
+    description: 'Validates structural syntax and brace balance, evaluates algebraic expression trees with SymPy CAS, and renders 248-token high-precision KaTeX typesetting.',
   },
 ];
 
@@ -413,7 +413,7 @@ export const LiveNeuralPipeline: React.FC<LiveNeuralPipelineProps> = ({
             </motion.div>
           )}
 
-          {/* Stage 2: DenseNet-121 Feature Field */}
+          {/* Stage 2: MathDenseNetV6 Feature Field */}
           {activeStageIdx === 1 && (
             <motion.div
               key="stage-1"
@@ -427,7 +427,7 @@ export const LiveNeuralPipeline: React.FC<LiveNeuralPipelineProps> = ({
                 <span className="px-3 py-1 rounded-full text-xs font-mono bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30">
                   Feature Tensor: (B, 256, H/8, W/8)
                 </span>
-                <span className="text-xs font-mono text-[#64748B]">4 Dense Blocks • 121 Layers</span>
+                <span className="text-xs font-mono text-[#64748B]">3 Dense Blocks • 48 Bottleneck Layers (Stride-8)</span>
               </div>
 
               {/* Convolution Feature Heatmap Matrix */}
@@ -578,9 +578,9 @@ export const LiveNeuralPipeline: React.FC<LiveNeuralPipelineProps> = ({
             >
               <div className="flex items-center gap-3 mb-6">
                 <span className="px-3 py-1 rounded-full text-xs font-mono bg-pink-500/15 text-pink-400 border border-pink-500/30">
-                  Length-Normalized Beam Search (Width = 3)
+                  Adaptive USCV: Fast Greedy + AST-aware Beam-3 & g_φ
                 </span>
-                <span className="text-xs font-mono text-[#64748B]">132 Atomic Token Space</span>
+                <span className="text-xs font-mono text-[#64748B]">248 Atomic Token Space (Unified 3-Domain)</span>
               </div>
 
               {/* Beam Exploration Candidates */}
