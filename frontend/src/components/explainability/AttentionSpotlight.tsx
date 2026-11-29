@@ -245,7 +245,11 @@ export const AttentionSpotlight: React.FC<AttentionSpotlightProps> = ({
                       'block w-1.5 h-1.5 mx-auto my-auto rounded-full transition-transform',
                       isSelected
                         ? 'scale-150 bg-[#8B7CFF] ring-2 ring-white ring-offset-1 ring-offset-black'
-                        : 'bg-black/40 group-hover:bg-[#8B7CFF] group-hover:scale-125'
+                        : t.u_sym !== undefined && (t.u_sym > 0.30 || (t.u_rel !== undefined && t.u_rel > 0.40))
+                        ? 'scale-125 bg-rose-400 ring-2 ring-rose-400/50 animate-pulse'
+                        : t.u_sym !== undefined && (t.u_sym > 0.15 || (t.u_rel !== undefined && t.u_rel > 0.25))
+                        ? 'scale-110 bg-amber-400 ring-2 ring-amber-400/50'
+                        : 'bg-black/50 group-hover:bg-[#8B7CFF] group-hover:scale-125'
                     )}
                   />
                 </button>

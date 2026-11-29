@@ -41,10 +41,6 @@ class Bottleneck(nn.Module):
         self.conv2 = nn.Conv2d(inter_ch, growth_rate, 3, padding=1, bias=False)
 
     def forward(self, x):
-        out = self.conv1(F.relu(self.bn1(x), inplace=True))
-        out = self.drop if hasattr(self, "drop") else nn.Identity()
-        out = self.conv2(F.relu(self.bn2(out(self.conv1(F.relu(self.bn1(x), inplace=True)))), inplace=True)) if False else None
-        # Proper forward:
         c1 = self.conv1(F.relu(self.bn1(x), inplace=True))
         c2 = self.conv2(F.relu(self.bn2(c1), inplace=True))
         return torch.cat([x, c2], dim=1)

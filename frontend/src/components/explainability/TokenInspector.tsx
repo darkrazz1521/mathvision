@@ -106,6 +106,13 @@ export const TokenInspector: React.FC<TokenInspectorProps> = ({
         {tokens.map((tokenMeta, idx) => {
           const isSelected = idx === activeTokenIndex;
           const edited = isTokenEdited(idx);
+          const isCritical =
+            tokenMeta.u_sym !== undefined &&
+            (tokenMeta.u_sym > 0.30 || (tokenMeta.u_rel !== undefined && tokenMeta.u_rel > 0.40));
+          const isWarning =
+            !isCritical &&
+            tokenMeta.u_sym !== undefined &&
+            (tokenMeta.u_sym > 0.15 || (tokenMeta.u_rel !== undefined && tokenMeta.u_rel > 0.25));
 
           return (
             <motion.button
@@ -119,6 +126,10 @@ export const TokenInspector: React.FC<TokenInspectorProps> = ({
                   ? 'text-[#8B7CFF] border-[#8B7CFF]'
                   : edited
                   ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                  : isCritical
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/50 hover:bg-rose-500/25'
+                  : isWarning
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
                   : 'bg-[#151B27] text-[#F1F5F9] border-[#252D3B] hover:border-[#38BDF8]/50 hover:bg-[#1E2536]'
               )}
             >
@@ -133,7 +144,13 @@ export const TokenInspector: React.FC<TokenInspectorProps> = ({
               {edited && (
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title="Manually edited" />
               )}
-              {tokenMeta.confidence < 0.75 && !edited && (
+              {isCritical && !edited && (
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" title="High DSU Uncertainty (u_sym > 0.30 or u_rel > 0.40)" />
+              )}
+              {isWarning && !edited && (
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title="Review Suggested (u_sym > 0.15 or u_rel > 0.25)" />
+              )}
+              {tokenMeta.confidence < 0.75 && !edited && !isCritical && !isWarning && (
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-400" title="Low confidence" />
               )}
             </motion.button>
@@ -186,6 +203,48 @@ export const TokenInspector: React.FC<TokenInspectorProps> = ({
               )}
             />
           </div>
+
+          {/* Token DSU Diagnostics (Symbol & 2D Vacuity) */}
+          {(activeToken.u_sym !== undefined || activeToken.u_rel !== undefined) && (
+            <div className="grid grid-cols-2 gap-2 pt-1 pb-0.5 border-t border-[#212836] text-[10px] font-mono">
+              <div
+                className="flex items-center justify-between px-2 py-1 rounded bg-[#090B10] border border-[#212836]"
+                title="Token Symbol Vacuity (u_sym): Calibrated uncertainty over glyph identity"
+              >
+                <span className="text-[#94A3B8]">u_sym (glyph):</span>
+                <span
+                  className={cn(
+                    'font-bold',
+                    activeToken.u_sym! < 0.10
+                      ? 'text-emerald-400'
+                      : activeToken.u_sym! <= 0.25
+                      ? 'text-amber-400'
+                      : 'text-rose-400'
+                  )}
+                >
+                  {activeToken.u_sym?.toFixed(3) ?? '—'}
+                </span>
+              </div>
+              <div
+                className="flex items-center justify-between px-2 py-1 rounded bg-[#090B10] border border-[#212836]"
+                title="Token 2D Relation Vacuity (u_rel): Structural uncertainty over parent-child spatial attachment"
+              >
+                <span className="text-[#94A3B8]">u_rel (2D):</span>
+                <span
+                  className={cn(
+                    'font-bold',
+                    (activeToken.u_rel ?? 0) < 0.18
+                      ? 'text-emerald-400'
+                      : (activeToken.u_rel ?? 0) <= 0.35
+                      ? 'text-amber-400'
+                      : 'text-rose-400'
+                  )}
+                >
+                  {activeToken.u_rel?.toFixed(3) ?? '—'}
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* Top-3 Alternative Predictions */}
           <div>

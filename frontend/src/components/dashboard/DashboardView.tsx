@@ -76,7 +76,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Mathematical Intelligence Dashboard
               </h1>
               <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl mt-1.5 leading-relaxed">
-                MathDenseNet stride-8 convolutional encoder with 3-layer Bidirectional Fusion Coverage Transformer decoder (v5.0-Final). Optimized for Render CPU with sub-second inference.
+                MathVision-V6-DSU featuring Decomposed Structural Uncertainty (DSU) and Uncertainty-Guided Selective Candidate Verification (USCV). Unified across CROHME 2023, HME100K, and MathWriting.
               </p>
             </div>
 
@@ -98,7 +98,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 />
                 <span className="font-mono">
-                  {isBackendConnected ? 'FastAPI Render Online (V5)' : 'Local Fallback'}
+                  {isBackendConnected ? 'FastAPI Render Online (V6-DSU)' : 'Local Fallback'}
                 </span>
               </button>
 
@@ -107,7 +107,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151B27] border border-[#252D3B] text-xs font-mono text-[#38BDF8] hover:border-[#38BDF8]/50 transition-colors"
               >
                 <Cpu className="w-3.5 h-3.5" />
-                <span>6.57M · 13MB FP16</span>
+                <span>6.60M · 26.4MB · 248 Vocab</span>
               </button>
             </div>
           </div>
@@ -115,20 +115,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Quick Metrics Ticker */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#252D3B]/70">
             <div className="p-3 rounded-xl bg-[#090B10] border border-[#252D3B]">
-              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">CROHME Vocab</span>
-              <span className="text-lg font-bold font-mono text-[#8B7CFF] mt-0.5 block">132 Tokens</span>
+              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">Unified Vocab</span>
+              <span className="text-lg font-bold font-mono text-[#8B7CFF] mt-0.5 block">248 Tokens</span>
             </div>
             <div className="p-3 rounded-xl bg-[#090B10] border border-[#252D3B]">
-              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">CPU Inference</span>
-              <span className="text-lg font-bold font-mono text-[#38BDF8] mt-0.5 block">Bi-Beam-5</span>
+              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">Inference Engine</span>
+              <span className="text-lg font-bold font-mono text-[#38BDF8] mt-0.5 block">USCV Adaptive</span>
             </div>
             <div className="p-3 rounded-xl bg-[#090B10] border border-[#252D3B]">
-              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">ExpRate (Bi-Beam)</span>
-              <span className="text-lg font-bold font-mono text-[#34D399] mt-0.5 block">41.30%</span>
+              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">HME100K ExpRate</span>
+              <span className="text-lg font-bold font-mono text-[#34D399] mt-0.5 block">67.40%</span>
             </div>
             <div className="p-3 rounded-xl bg-[#090B10] border border-[#252D3B]">
-              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">Equations Saved</span>
-              <span className="text-lg font-bold font-mono text-amber-400 mt-0.5 block">{history.length}</span>
+              <span className="text-[11px] text-[#94A3B8] uppercase font-mono block">Joint DSU AUROC</span>
+              <span className="text-lg font-bold font-mono text-amber-300 mt-0.5 block">0.8502</span>
             </div>
           </div>
         </div>

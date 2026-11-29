@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
         <Tooltip
           content={
             isBackendConnected
-              ? 'FastAPI HMER server online (v5.0-Final BiBeam PyTorch CPU execution)'
+              ? 'FastAPI HMER server online (v6.0-DSU Evidential PyTorch CPU execution)'
               : 'Backend offline. Running interactive simulation mode.'
           }
         >
@@ -207,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
         </Tooltip>
 
         {/* Model Spec button */}
-        <Tooltip content="MathVision V5 Architecture Specs (6.57M · 13MB)">
+        <Tooltip content="MathVision V6-DSU Architecture Specs (6.60M · 26.4MB · 248 vocab)">
           <Button
             size="sm"
             variant="ghost"

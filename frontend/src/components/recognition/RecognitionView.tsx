@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LatexEditor } from './LatexEditor';
 import { PipelineProgress } from './PipelineProgress';
+import { DualUncertaintyGauges } from './DualUncertaintyGauges';
 import { WorkspaceState, WorkspaceActions } from '../../types/workspace';
 import { formatConfidence } from '../../utils/latex';
 import { Badge } from '../ui/Badge';
@@ -180,7 +181,7 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
 
       {/* Pipeline Progress Indicator */}
       {(isProcessing || prediction || processingStatus === 'error') && (
-        <div className="shrink-0">
+        <div className="shrink-0 flex flex-col gap-2">
           <PipelineProgress
             status={processingStatus}
             currentMessage={currentStepMessage}
@@ -190,6 +191,15 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
             modelVersion={prediction?.model_version}
             usedUscv={prediction?.used_uscv}
           />
+          {prediction && !isProcessing && (prediction.u_sym !== undefined || prediction.u_rel !== undefined) && (
+            <DualUncertaintyGauges
+              uSym={prediction.u_sym}
+              uRel={prediction.u_rel}
+              avgConfidence={prediction.avg_confidence}
+              routeRisk={prediction.route_risk}
+              usedUscv={prediction.used_uscv}
+            />
+          )}
         </div>
       )}
 

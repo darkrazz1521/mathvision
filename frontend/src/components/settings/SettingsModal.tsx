@@ -118,38 +118,75 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         )}
       </div>
 
-      {/* Inference Beam Search Configuration */}
+      {/* Inference Decoding & USCV Mode Configuration */}
       <div className="flex flex-col gap-3 p-4 rounded-xl bg-[#151B27] border border-[#252D3B]">
         <div className="flex items-center gap-2">
           <Sliders className="w-4 h-4 text-[#38BDF8]" />
           <span className="font-semibold text-xs uppercase tracking-wider text-[#94A3B8]">
-            Beam Search Decoding Parameters
+            Decoding Strategy & USCV Verification
           </span>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <label className="text-xs text-[#F1F5F9]">Beam Width (k)</label>
-            <span className="font-mono text-xs text-[#8B7CFF] font-semibold">{beamWidth}</span>
+        {/* Quick Mode Toggle Buttons */}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => onBeamWidthChange(3)}
+            className={cn(
+              'p-2.5 rounded-lg border text-left transition-colors flex flex-col gap-1',
+              beamWidth >= 3
+                ? 'bg-[#8B7CFF]/15 border-[#8B7CFF] text-[#F1F5F9]'
+                : 'bg-[#090B10] border-[#252D3B] text-[#94A3B8] hover:border-[#38BDF8]/40'
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs">Smart USCV Mode</span>
+              <Badge variant="cyan" size="sm">Default</Badge>
+            </div>
+            <span className="text-[10px] text-[#94A3B8] leading-tight">
+              Fast Greedy + AST-aware Beam-3 & g_φ rerank when route_risk ≥ 0.35
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onBeamWidthChange(1)}
+            className={cn(
+              'p-2.5 rounded-lg border text-left transition-colors flex flex-col gap-1',
+              beamWidth === 1
+                ? 'bg-emerald-500/15 border-emerald-500 text-[#F1F5F9]'
+                : 'bg-[#090B10] border-[#252D3B] text-[#94A3B8] hover:border-[#38BDF8]/40'
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs">Fast Mode</span>
+              <Badge variant="success" size="sm">&lt;200ms</Badge>
+            </div>
+            <span className="text-[10px] text-[#94A3B8] leading-tight">
+              Pure single-pass greedy Dirichlet decoding with zero beam overhead
+            </span>
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-1.5 pt-1">
+          <div className="flex items-center justify-between text-xs">
+            <label className="text-[#94A3B8]">Manual Beam Width (k):</label>
+            <span className="font-mono text-[#8B7CFF] font-semibold">{beamWidth}</span>
           </div>
           <input
             type="range"
             min="1"
-            max="5"
+            max="3"
             step="1"
             value={beamWidth}
             onChange={(e) => onBeamWidthChange(parseInt(e.target.value, 10))}
             className="accent-[#8B7CFF] cursor-pointer w-full"
           />
           <div className="flex justify-between text-[10px] text-[#64748B] font-mono">
-            <span>1 (Greedy / Fastest)</span>
-            <span>3 (Standard Default)</span>
-            <span>5 (Deepest Search)</span>
+            <span>1 (Fast Greedy)</span>
+            <span>2 (Light USCV)</span>
+            <span>3 (Optimal USCV + g_φ)</span>
           </div>
-          <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
-            Passed as the <code className="text-[#8B7CFF]">beam_width</code> form field to the FastAPI{' '}
-            <code className="text-[#8B7CFF]">/predict</code> endpoint.
-          </p>
         </div>
       </div>
 
@@ -157,15 +194,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-[#090B10] border border-[#252D3B] text-xs text-[#94A3B8]">
         <div className="flex items-center justify-between">
           <span className="font-medium text-[#F1F5F9]">Deployed Architecture:</span>
-          <span className="font-mono text-[#8B7CFF]">DenseNet-121 + 3L-Trans</span>
+          <span className="font-mono text-[#8B7CFF]">MathDenseNetV6 + Coverage Trans</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-medium text-[#F1F5F9]">Inference Engine:</span>
-          <span className="font-mono text-[#38BDF8]">ONNX Runtime CPU INT8</span>
+          <span className="font-mono text-[#38BDF8]">MathVision-V6-DSU (PyTorch CPU)</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-medium text-[#F1F5F9]">Combined Footprint:</span>
-          <span className="font-mono text-emerald-400">12.82 MB</span>
+          <span className="font-mono text-emerald-400">6.60M Params • 248 Tokens</span>
         </div>
       </div>
     </div>

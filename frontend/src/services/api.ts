@@ -28,7 +28,7 @@ export function setApiBaseUrl(url: string): void {
  */
 export async function checkApiHealth(
   baseUrl: string = getApiBaseUrl()
-): Promise<{ ok: boolean; vocabSize?: number; error?: string; latencyMs?: number }> {
+): Promise<{ ok: boolean; vocabSize?: number; error?: string; latencyMs?: number; healthData?: HealthResponse }> {
   const t0 = performance.now();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -48,7 +48,7 @@ export async function checkApiHealth(
     }
 
     const data: HealthResponse = await res.json();
-    return { ok: data.status === 'ok', vocabSize: data.vocab_size, latencyMs };
+    return { ok: data.status === 'ok', vocabSize: data.vocab_size, latencyMs, healthData: data };
   } catch (err: unknown) {
     clearTimeout(timeoutId);
     const latencyMs = Math.round(performance.now() - t0);

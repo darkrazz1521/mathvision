@@ -177,7 +177,7 @@ const FAQS = [
   },
   {
     q: 'Can MathVision run inference locally on CPU?',
-    a: 'Yes. The MathDenseNet encoder and Bidirectional Fusion Coverage Transformer decoder (v5.0-Final) have a compact footprint of only ~13 MB FP16 (6.57M parameters). Inference runs on standard CPU with sub-second latency without requiring expensive GPU servers.',
+    a: 'Yes. The MathDenseNet encoder, Fusion Coverage Transformer decoder, and Dual Dirichlet evidential heads (v6.0-DSU) have a compact footprint of 26.4 MB (6.60M parameters). Inference runs on standard CPU with sub-second latency without requiring expensive GPU servers.',
   },
   {
     q: 'What is the CROHME-2023 benchmark standard?',
@@ -262,7 +262,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               MathVision
             </span>
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#8B7CFF]/20 text-[#8B7CFF] border border-[#8B7CFF]/40">
-              v5.0-Final HMER
+              v6.0-DSU HMER
             </span>
           </div>
         </div>
@@ -463,13 +463,13 @@ export const HomePage: React.FC<HomePageProps> = ({
         >
           <div className="p-4 rounded-2xl bg-[#10141D]/80 border border-[#252D3B]/80 backdrop-blur-md transition-all hover:border-[#8B7CFF]/40 shadow-sm">
             <span className="text-2xl sm:text-3xl lg:text-4xl font-black font-mono text-[#8B7CFF] block">
-              13.0 MB
+              26.4 MB
             </span>
             <span className="text-xs font-semibold text-[#F1F5F9] mt-1.5 block">
-              6.57M Params (FP16)
+              6.60M Params (248 Vocab)
             </span>
             <span className="text-[11px] text-[#64748B] block mt-0.5">
-              Stride-8 MathDenseNet + Bi-Beam-5
+              Stride-8 MathDenseNet + USCV Adaptive
             </span>
           </div>
 
@@ -1005,7 +1005,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         <div className="mt-4 text-center">
           <span className="inline-block text-[11px] font-mono text-[#64748B] px-3 py-1 rounded-full bg-[#151B27]/50 border border-[#252D3B]/50">
-            Official CROHME-2023 Validation Set Benchmark • MathVision V5-BiBeam Architecture
+            Unified Multi-Domain Benchmark (CROHME 2023 · HME100K · MathWriting) • MathVision-V6-DSU
           </span>
         </div>
 

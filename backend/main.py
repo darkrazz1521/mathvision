@@ -5,7 +5,10 @@ import base64
 import time
 import socket
 import uuid
+import logging
 import cv2
+
+logger = logging.getLogger("mathvision")
 import numpy as np
 import onnxruntime as ort
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Response
@@ -134,7 +137,7 @@ dec_out_name = dec_sess.get_outputs()[0].name
 dec_has_attn = len(dec_sess.get_outputs()) > 1
 
 # 2. Dual-Mode Image Preprocessing (Returns model tensor + displayable base64 PNG)
-def preprocess_image(image_bytes: bytes, mode: str = "canvas", target_h: int = 128, max_w: int = 512):
+def preprocess_image(image_bytes: bytes, mode: str = "canvas", target_h: int = 128, max_w: int = 768):
     arr = np.frombuffer(image_bytes, np.uint8)
     bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if bgr is None:
