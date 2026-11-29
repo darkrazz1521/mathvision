@@ -13,6 +13,14 @@ from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sympy.parsing.latex import parse_latex
 import sympy as sp
+import torch
+
+# Optimize CPU execution on cloud VMs / Render CPU (prevent OpenMP thread contention)
+try:
+    torch.set_num_threads(2)
+    torch.set_num_interop_threads(1)
+except Exception:
+    pass
 
 app = FastAPI(title="MathVision HMER API", version="4.0")
 
@@ -373,7 +381,7 @@ def alive():
 async def predict(
     file: UploadFile = File(...),
     mode: str = Form("canvas"),
-    beam_width: int = Form(5),
+    beam_width: int = Form(3),
 ):
     t0 = time.time()
     try:
@@ -382,10 +390,11 @@ async def predict(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    # Priority 1: MathVision-V6-DSU (Dual Dirichlet Evidential + USCV Selective Beam-5 + g_phi)
+    # Priority 1: MathVision-V6-DSU (Dual Dirichlet Evidential + USCV Selective Beam-3 + g_phi)
     if v6_dsu_engine is not None:
         try:
-            dsu_res = v6_dsu_engine.predict(canvas, is_photo=False, beam_size=min(max(beam_width, 1), 5))
+            is_notebook = (mode == "photo")
+            dsu_res = v6_dsu_engine.predict(canvas, is_photo=is_notebook, beam_size=min(max(beam_width, 1), 3))
             latex_str = dsu_res["latex"]
             token_meta = dsu_res["tokens"]
             tokens = [m["token"] for m in token_meta]

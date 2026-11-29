@@ -220,7 +220,8 @@ export const MainApp: React.FC = () => {
     setCurrentStepMessage('Preparing high-contrast input image...');
     setErrorMessage(null);
 
-    const isAlive = await refreshBackendConnection();
+    // Fast path: avoid redundant /health round-trip if backend connection is already verified
+    const isAlive = isBackendConnected || (await refreshBackendConnection());
 
     if (isAlive) {
       setProcessingStatus('preprocessing');

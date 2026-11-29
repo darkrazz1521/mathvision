@@ -110,28 +110,69 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
       return;
     }
 
-    if (file.size > 15 * 1024 * 1024) {
-      alert('Image file is too large. Maximum size is 15 MB.');
+    if (file.size > 20 * 1024 * 1024) {
+      alert('Image file is too large. Maximum size is 20 MB.');
       return;
     }
 
-    const url = URL.createObjectURL(file);
-    setSelectedFile(file);
-    setPreviewUrl(url);
-    setOriginalFile(file);
-    setOriginalPreviewUrl(url);
-    setIsCropping(false);
-    setShowPreprocessed(false);
-
+    const initialUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      const maxDim = 1280;
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+
+      // Auto-downscale high-res phone camera captures to max 1280px for instant upload (<100KB)
+      if (Math.max(w, h) > maxDim || file.size > 1024 * 1024) {
+        const scale = Math.min(1.0, maxDim / Math.max(w, h));
+        const targetW = Math.round(w * scale);
+        const targetH = Math.round(h * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                const optFile = new File([blob], file.name.replace(/\.[^/.]+$/, '.jpg'), { type: 'image/jpeg' });
+                const optUrl = URL.createObjectURL(blob);
+                setSelectedFile(optFile);
+                setPreviewUrl(optUrl);
+                setOriginalFile(optFile);
+                setOriginalPreviewUrl(optUrl);
+                setIsCropping(false);
+                setShowPreprocessed(false);
+                setImageMeta({
+                  width: targetW,
+                  height: targetH,
+                  sizeKb: Math.round(blob.size / 1024),
+                });
+                URL.revokeObjectURL(initialUrl);
+              }
+            },
+            'image/jpeg',
+            0.92
+          );
+          return;
+        }
+      }
+
+      // Standard images: retain directly
+      setSelectedFile(file);
+      setPreviewUrl(initialUrl);
+      setOriginalFile(file);
+      setOriginalPreviewUrl(initialUrl);
+      setIsCropping(false);
+      setShowPreprocessed(false);
       setImageMeta({
-        width: img.naturalWidth,
-        height: img.naturalHeight,
+        width: w,
+        height: h,
         sizeKb: Math.round(file.size / 1024),
       });
     };
-    img.src = url;
+    img.src = initialUrl;
   };
 
   const handleDragOver = (e: React.DragEvent) => {
