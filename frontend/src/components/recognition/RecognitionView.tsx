@@ -93,7 +93,7 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 gap-2.5 overflow-hidden">
+    <div className="flex flex-col h-full min-h-0 gap-2 overflow-y-auto pr-0.5">
       {/* Top Status & Metrics Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#0D111A] rounded-xl border border-[#212836] shrink-0 select-none shadow-sm">
         <div className="flex items-center gap-2">
@@ -202,7 +202,7 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-h-0 overflow-hidden flex flex-col gap-2">
+      <div className="flex-1 min-h-[240px] flex flex-col gap-2">
         {/* Warning Banner */}
         {prediction && (prediction.is_ood || prediction.warning) && !isProcessing && (
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs shadow-sm shrink-0">
@@ -321,7 +321,7 @@ export const RecognitionView: React.FC<RecognitionViewProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="flex-1 min-h-0 flex flex-col overflow-hidden"
+              className="flex-1 min-h-[240px] flex flex-col"
             >
               <LatexEditor
                 originalLatex={prediction.latex}

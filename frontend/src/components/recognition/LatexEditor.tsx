@@ -155,13 +155,13 @@ export const LatexEditor: React.FC<LatexEditorProps> = ({
       </div>
 
       {/* Main Workspace Body - Flex Stretches 100% to fill container */}
-      <div className="flex-1 min-h-0 flex flex-col p-3 gap-3 overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col p-2.5 gap-2.5 overflow-y-auto">
         {/* Rendered Math Preview Stage */}
         {(viewMode === 'both' || viewMode === 'rendered') && (
           <div
             className={cn(
-              'flex flex-col rounded-xl bg-[#080B11] border border-[#212836] p-4 items-center justify-center relative overflow-x-auto overflow-y-auto shadow-inner transition-all',
-              viewMode === 'both' ? 'flex-1 min-h-[140px]' : 'h-full flex-1 min-h-[220px]'
+              'flex flex-col rounded-xl bg-[#080B11] border border-[#212836] p-3 items-center justify-center relative overflow-x-auto overflow-y-auto shadow-inner transition-all',
+              viewMode === 'both' ? 'flex-1 min-h-[84px]' : 'h-full flex-1 min-h-[180px]'
             )}
           >
             {katexError ? (
@@ -179,8 +179,8 @@ export const LatexEditor: React.FC<LatexEditorProps> = ({
               <div className="text-xs text-[#64748B] italic">No mathematical expression generated</div>
             )}
 
-            <div className="absolute bottom-2 right-3 text-[9px] text-[#475569] font-mono uppercase tracking-widest select-none pointer-events-none">
-              KaTeX High-Precision Preview
+            <div className="absolute bottom-1.5 right-2.5 text-[9px] text-[#475569] font-mono uppercase tracking-widest select-none pointer-events-none">
+              KaTeX Preview
             </div>
           </div>
         )}
@@ -189,8 +189,8 @@ export const LatexEditor: React.FC<LatexEditorProps> = ({
         {(viewMode === 'both' || viewMode === 'code') && (
           <div
             className={cn(
-              'flex flex-col gap-1.5 overflow-hidden',
-              viewMode === 'both' ? 'flex-1 min-h-[120px]' : 'h-full flex-1 min-h-[220px]'
+              'flex flex-col gap-1 overflow-hidden',
+              viewMode === 'both' ? 'flex-1 min-h-[84px]' : 'h-full flex-1 min-h-[180px]'
             )}
           >
             <div className="flex items-center justify-between text-xs text-[#94A3B8] shrink-0">
@@ -208,7 +208,7 @@ export const LatexEditor: React.FC<LatexEditorProps> = ({
               value={currentLatex}
               onChange={(e) => onLatexChange(e.target.value)}
               placeholder="LaTeX tokens appear here. You can manually edit braces, exponents, or commands..."
-              className="w-full flex-1 min-h-0 font-mono text-xs sm:text-sm bg-[#080B11] text-[#F8FAFC] p-3 rounded-xl border border-[#212836] focus:border-[#8B7CFF] focus:outline-none focus:ring-1 focus:ring-[#8B7CFF] transition-all resize-none selection:bg-[#8B7CFF]/30 leading-relaxed"
+              className="w-full flex-1 min-h-[52px] font-mono text-xs sm:text-sm bg-[#080B11] text-[#F8FAFC] p-2.5 rounded-xl border border-[#212836] focus:border-[#8B7CFF] focus:outline-none focus:ring-1 focus:ring-[#8B7CFF] transition-all resize-none selection:bg-[#8B7CFF]/30 leading-relaxed"
               spellCheck={false}
             />
           </div>

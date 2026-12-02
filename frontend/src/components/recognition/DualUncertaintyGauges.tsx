@@ -71,12 +71,12 @@ export const DualUncertaintyGauges: React.FC<DualUncertaintyGaugesProps> = ({
   const confColor = getStatusColor(confStatus);
 
   return (
-    <div className="flex flex-col gap-2 p-2.5 rounded-xl bg-[#0D111A] border border-[#212836] shadow-sm select-none">
+    <div className="flex flex-col gap-1.5 p-2 rounded-xl bg-[#0D111A] border border-[#212836] shadow-sm select-none">
       {/* Header with Title and USCV Adaptive Decoding Badge */}
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-mono text-[11px] font-semibold text-[#94A3B8] flex items-center gap-1.5">
-          <Activity className="w-3.5 h-3.5 text-[#38BDF8]" />
-          Decomposed Structural Uncertainty (DSU)
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-mono text-[11px] font-semibold text-[#94A3B8] flex items-center gap-1.5 min-w-0 truncate">
+          <Activity className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+          <span className="truncate">Structural Uncertainty (DSU)</span>
         </span>
 
         {/* USCV Indicator Pill */}
@@ -90,7 +90,7 @@ export const DualUncertaintyGauges: React.FC<DualUncertaintyGaugesProps> = ({
           >
             <span
               className={cn(
-                'inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold border transition-colors',
+                'inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold border transition-colors whitespace-nowrap shrink-0',
                 usedUscv
                   ? 'bg-[#8B7CFF]/15 text-[#A78BFA] border-[#8B7CFF]/30'
                   : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
@@ -98,12 +98,12 @@ export const DualUncertaintyGauges: React.FC<DualUncertaintyGaugesProps> = ({
             >
               {usedUscv ? (
                 <>
-                  <GitFork className="w-3 h-3 text-[#A78BFA]" />
+                  <GitFork className="w-3 h-3 text-[#A78BFA] shrink-0" />
                   USCV Verified (Beam-3 + g_φ)
                 </>
               ) : (
                 <>
-                  <Zap className="w-3 h-3 text-emerald-400" />
+                  <Zap className="w-3 h-3 text-emerald-400 shrink-0" />
                   Fast Greedy Path
                 </>
               )}
@@ -113,53 +113,53 @@ export const DualUncertaintyGauges: React.FC<DualUncertaintyGaugesProps> = ({
       </div>
 
       {/* Dual Diagnostic Gauges Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
         {/* Gauge 1: Symbol Vacuity (u_sym) */}
         <Tooltip content="Symbol Vacuity (u_sym): Calibrated Dirichlet uncertainty over atomic LaTeX symbols. Higher values indicate handwriting legibility or glyph ambiguity (e.g., x vs \times).">
-          <div className="flex flex-col gap-1 p-2 rounded-lg bg-[#080B11] border border-[#212836] cursor-help">
-            <div className="flex items-center justify-between text-[10px] font-mono">
-              <span className="text-[#94A3B8] font-medium flex items-center gap-1">
-                <span>Symbol Vacuity</span>
-                <span className="text-[#64748B] text-[9px]">(u_sym)</span>
+          <div className="flex flex-col gap-1 p-1.5 px-2 rounded-lg bg-[#080B11] border border-[#212836] cursor-help min-w-0">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <span className="text-[#94A3B8] font-medium flex items-center gap-1 min-w-0 truncate">
+                <span className="truncate">Symbol</span>
+                <span className="text-[#64748B] text-[9px] shrink-0">(u_sym)</span>
               </span>
-              <span className={cn('font-bold', symColor.text)}>
+              <span className={cn('font-bold shrink-0', symColor.text)}>
                 {uSym !== undefined ? uSym.toFixed(3) : '—'}
               </span>
             </div>
-            <div className="w-full bg-[#1A2234] h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[#1A2234] h-1 rounded-full overflow-hidden">
               <div
                 className={cn('h-full rounded-full transition-all duration-300', symColor.bar)}
                 style={{ width: `${Math.min(100, Math.max(0, (uSym ?? 0) * 250))}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[9px] font-mono text-[#64748B]">
-              <span>Legibility</span>
-              <span className={symColor.text}>{symColor.label}</span>
+            <div className="flex items-center justify-between gap-1 text-[9px] font-mono text-[#64748B]">
+              <span className="truncate">Legibility</span>
+              <span className={cn('shrink-0', symColor.text)}>{symColor.label}</span>
             </div>
           </div>
         </Tooltip>
 
         {/* Gauge 2: 2D Relation Vacuity (u_rel) */}
         <Tooltip content="2D Relation Vacuity (u_rel): Structural uncertainty over parent-child spatial relations (RIGHT, SUP, SUB, ABOVE, BELOW, INSIDE, ROOT). Higher values indicate layout or nesting ambiguity.">
-          <div className="flex flex-col gap-1 p-2 rounded-lg bg-[#080B11] border border-[#212836] cursor-help">
-            <div className="flex items-center justify-between text-[10px] font-mono">
-              <span className="text-[#94A3B8] font-medium flex items-center gap-1">
-                <span>2D Relation Vacuity</span>
-                <span className="text-[#64748B] text-[9px]">(u_rel)</span>
+          <div className="flex flex-col gap-1 p-1.5 px-2 rounded-lg bg-[#080B11] border border-[#212836] cursor-help min-w-0">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <span className="text-[#94A3B8] font-medium flex items-center gap-1 min-w-0 truncate">
+                <span className="truncate">2D Relation</span>
+                <span className="text-[#64748B] text-[9px] shrink-0">(u_rel)</span>
               </span>
-              <span className={cn('font-bold', relColor.text)}>
+              <span className={cn('font-bold shrink-0', relColor.text)}>
                 {uRel !== undefined ? uRel.toFixed(3) : '—'}
               </span>
             </div>
-            <div className="w-full bg-[#1A2234] h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[#1A2234] h-1 rounded-full overflow-hidden">
               <div
                 className={cn('h-full rounded-full transition-all duration-300', relColor.bar)}
                 style={{ width: `${Math.min(100, Math.max(0, (uRel ?? 0) * 200))}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[9px] font-mono text-[#64748B]">
-              <span>Spatial Layout</span>
-              <span className={relColor.text}>{relColor.label}</span>
+            <div className="flex items-center justify-between gap-1 text-[9px] font-mono text-[#64748B]">
+              <span className="truncate">Spatial Layout</span>
+              <span className={cn('shrink-0', relColor.text)}>{relColor.label}</span>
             </div>
           </div>
         </Tooltip>
